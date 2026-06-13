@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}{% if channel %}{{ channel.title }} - Nova{% else %}Channel - Nova{% endif %}{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+    <header class="page-header">
+        <a href="/" class="nova-logo-link">
+            <span class="nova-logo nova-logo-sm">Nova</span>
+        </a>
+        <a href="javascript:history.back()" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+            Back
+        </a>
+    </header>
+
+    {% if error %}
+    <div class="error-page">
+        <div class="error-icon">!</div>
+        <h2>Something went wrong</h2>
+        <p>{{ error }}</p>
+        <a href="/" class="btn-primary">Go Home</a>
+    </div>
+    {% elif channel %}
+    <div class="channel-page">
+
+        <div class="channel-hero">
+            <div class="channel-avatar-wrap">
+                {% if channel.thumbnail %}
+                <img src="{{ channel.thumbnail }}" alt="{{ channel.title }}" class="channel-avatar" />
+                {% else %}
+                <div class="channel-avatar-placeholder">{{ channel.title[0] }}</div>
+                {% endif %}
+            </div>
+            <div class="channel-hero-info">
+                <h1 class="channel-title">
+                    {{ channel.title }}
+                    {% if channel.verified %}
+                    <span class="verified-badge" title="Verified">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                            <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </span>
+                    {% endif %}
+                </h1>
+                {% if channel.custom_url %}
+                <p class="channel-handle">@{{ channel.custom_url.lstrip('@') }}</p>
+                {% endif %}
+                <div class="channel-badges">
+                    <span class="badge badge-category">{{ channel.category }}</span>
+                    {% if channel.country %}
+                    <span class="badge badge-country">{{ channel.country }}</span>
+                    {% endif %}
+                    <span class="badge badge-rank">{{ channel.rank_badge }}</span>
+                    <span class="badge badge-growth">+{{ channel.growth_rate }}% this month</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Subscribers</span>
+                    <span class="stat-value">{{ channel.subscribers }}</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-purple">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Total Views</span>
+                    <span class="stat-value">{{ channel.total_views }}</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Total Videos</span>
+                    <span class="stat-value">{{ channel.video_count }}</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-orange">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Est. Monthly Views</span>
+                    <span class="stat-value">{{ channel.monthly_views }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="earnings-section">
+            <h2 class="section-heading">Estimated Earnings</h2>
+            <div class="earnings-grid">
+                <div class="earnings-card earnings-main">
+                    <span class="earnings-label">Monthly Earnings</span>
+                    <span class="earnings-range">{{ channel.monthly_earnings_low }} - {{ channel.monthly_earnings_high }}</span>
+                    <span class="earnings-note">Based on estimated views and RPM</span>
+                </div>
+                <div class="earnings-card">
+                    <span class="earnings-label">Yearly Estimate</span>
+                    <span class="earnings-value">{{ channel.yearly_earnings }}</span>
+                </div>
+                <div class="earnings-card">
+                    <span class="earnings-label">RPM Rate</span>
+                    <span class="earnings-value">{{ channel.rpm }}</span>
+                    <span class="earnings-note">Per 1000 views</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="daily-section">
+            <h2 class="section-heading">Daily Breakdown (Est.)</h2>
+            <div class="table-wrap">
+                <table class="daily-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Views</th>
+                            <th>RPM</th>
+                            <th>Est. Earnings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in channel.daily_breakdown %}
+                        <tr>
+                            <td class="day-name">{{ row.day }}</td>
+                            <td>{{ row.views }}</td>
+                            <td>{{ row.rpm }}</td>
+                            <td class="earnings-cell">{{ row.earnings }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if channel.description %}
+        <div class="about-section">
+            <h2 class="section-heading">About Channel</h2>
+            <p class="channel-description">{{ channel.description }}</p>
+        </div>
+        {% endif %}
+
+        <div class="compare-cta">
+            <a href="/compare?c1={{ channel.id }}" class="btn-primary">
+                Compare with another channel
+            </a>
+        </div>
+
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

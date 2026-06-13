@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ query }} - Nova{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+    <header class="page-header">
+        <a href="/" class="nova-logo-link">
+            <span class="nova-logo nova-logo-sm">Nova</span>
+        </a>
+        <form action="/search" method="get" class="header-search-form">
+            <div class="search-bar-wrap search-bar-sm">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" name="q" value="{{ query }}" class="search-input" placeholder="Search channels..." />
+                <button type="submit" class="search-btn">Search</button>
+            </div>
+        </form>
+    </header>
+
+    <div class="results-page">
+        <h2 class="results-title">
+            {% if query %}Results for "<span class="results-query">{{ query }}</span>"{% endif %}
+        </h2>
+
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        {% if results %}
+        <div class="results-grid">
+            {% for ch in results %}
+            <a href="/channel/{{ ch.id }}" class="result-card">
+                <div class="result-thumb-wrap">
+                    {% if ch.thumbnail %}
+                    <img src="{{ ch.thumbnail }}" alt="{{ ch.title }}" class="result-thumb" />
+                    {% else %}
+                    <div class="result-thumb-placeholder">{{ ch.title[0] }}</div>
+                    {% endif %}
+                </div>
+                <div class="result-info">
+                    <h3 class="result-title">{{ ch.title }}</h3>
+                    {% if ch.description %}
+                    <p class="result-desc">{{ ch.description }}</p>
+                    {% endif %}
+                    <div class="result-stats">
+                        <span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                            </svg>
+                            {{ ch.subscribers }}
+                        </span>
+                        <span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            {{ ch.total_views }}
+                        </span>
+                        {% if ch.country %}
+                        <span class="result-country">{{ ch.country }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% elif not error %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+            </div>
+            <p>No channels found for "{{ query }}".</p>
+            <a href="/" class="btn-primary">Back to Home</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

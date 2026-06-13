@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Compare Channels - Nova{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+    <header class="page-header">
+        <a href="/" class="nova-logo-link">
+            <span class="nova-logo nova-logo-sm">Nova</span>
+        </a>
+        <a href="javascript:history.back()" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+            Back
+        </a>
+    </header>
+
+    <div class="compare-page">
+        <h1 class="compare-heading">Compare Channels</h1>
+        <p class="compare-subtext">Enter two YouTube Channel IDs to compare them side by side.</p>
+
+        <div class="compare-inputs">
+            <div class="compare-input-group">
+                <label class="compare-label">Channel 1 ID</label>
+                <input type="text" id="c1-input" class="compare-input" placeholder="e.g. UCxxxxxx" />
+            </div>
+            <div class="compare-vs">VS</div>
+            <div class="compare-input-group">
+                <label class="compare-label">Channel 2 ID</label>
+                <input type="text" id="c2-input" class="compare-input" placeholder="e.g. UCxxxxxx" />
+            </div>
+        </div>
+        <button class="btn-primary compare-go-btn" id="compare-btn">Compare Now</button>
+
+        <div class="compare-spinner" id="compare-spinner" style="display:none;">
+            <div class="spinner"></div>
+        </div>
+        <div id="compare-error" class="error-msg" style="display:none;"></div>
+
+        <div id="compare-results" style="display:none;">
+            <div class="compare-profiles">
+                <div class="compare-profile" id="profile-1"></div>
+                <div class="compare-profile" id="profile-2"></div>
+            </div>
+            <div class="compare-table-wrap">
+                <table class="compare-table" id="compare-table"></table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+{% endblock %}

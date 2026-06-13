@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Nova - YouTube Analytics{% endblock %}
+{% block content %}
+
+<style>
+.home-wrapper {
+    position: relative;
+    z-index: 999;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 60px;
+}
+.home-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 80px;
+    width: 100%;
+    max-width: 680px;
+    z-index: 999;
+}
+</style>
+
+<div class="home-wrapper">
+    <div class="home-center">
+        <a href="/" class="nova-logo-link">
+            <span class="nova-logo">Nova</span>
+        </a>
+        <p class="nova-tagline">YouTube Channel Analytics, Reimagined</p>
+
+        <div class="search-container" id="search-container">
+            <div class="search-bar-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                    type="text"
+                    id="search-input"
+                    class="search-input"
+                    placeholder="Search YouTube channels..."
+                    autocomplete="off"
+                />
+                <button class="search-btn" id="search-btn">Search</button>
+            </div>
+            <div class="suggestions-dropdown" id="suggestions-dropdown"></div>
+        </div>
+    </div>
+
+    <div class="top-channels-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span class="flag-icon" id="country-flag"></span>
+                Top Channels in <span id="country-name">your region</span>
+            </h2>
+            <div class="spinner" id="top-spinner"></div>
+        </div>
+        <div id="top-channels-error" class="error-msg" style="display:none;"></div>
+        <div class="channels-table" id="channels-table">
+            <div class="channels-table-header">
+                <span>#</span>
+                <span>Channel</span>
+                <span>Subscribers</span>
+                <span>Total Views</span>
+            </div>
+            <div id="channels-list"></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}
