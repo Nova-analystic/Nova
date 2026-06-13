@@ -3,6 +3,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 import config
 import random
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -23,13 +24,126 @@ def format_number(n):
         return "N/A"
 
 def get_rpm(category_name):
-    return config.RPM_BY_CATEGORY.get(category_name, config.RPM_BY_CATEGORY["default"])
+    rpm_map = {
+        "Film & Animation": 3.0,
+        "Autos & Vehicles": 4.5,
+        "Music": 2.5,
+        "Pets & Animals": 2.8,
+        "Sports": 3.5,
+        "Gaming": 3.0,
+        "People & Blogs": 3.5,
+        "Comedy": 3.2,
+        "Entertainment": 3.5,
+        "News & Politics": 6.5,
+        "Howto & Style": 5.0,
+        "Education": 6.0,
+        "Science & Technology": 8.0,
+        "Nonprofits & Activism": 3.0,
+        "Travel & Events": 4.5,
+        "default": 4.0
+    }
+    return rpm_map.get(category_name, rpm_map["default"])
+
+def get_channel_grade(score):
+    if score >= 90:
+        return "A+"
+    elif score >= 80:
+        return "A"
+    elif score >= 70:
+        return "B+"
+    elif score >= 60:
+        return "B"
+    elif score >= 50:
+        return "C+"
+    elif score >= 40:
+        return "C"
+    else:
+        return "D"
+
+def get_grade_color(grade):
+    colors = {
+        "A+": "#22d3a5",
+        "A": "#22d3a5",
+        "B+": "#4f8ef7",
+        "B": "#4f8ef7",
+        "C+": "#f97316",
+        "C": "#f97316",
+        "D": "#ef4444"
+    }
+    return colors.get(grade, "#4f8ef7")
+
+def calculate_channel_score(subscribers, total_views, video_count, growth_rate):
+    score = 0
+    if subscribers >= 50_000_000:
+        score += 35
+    elif subscribers >= 10_000_000:
+        score += 30
+    elif subscribers >= 1_000_000:
+        score += 22
+    elif subscribers >= 100_000:
+        score += 14
+    else:
+        score += 6
+
+    if total_views >= 10_000_000_000:
+        score += 30
+    elif total_views >= 1_000_000_000:
+        score += 24
+    elif total_views >= 100_000_000:
+        score += 16
+    elif total_views >= 10_000_000:
+        score += 8
+    else:
+        score += 3
+
+    if video_count >= 1000:
+        score += 15
+    elif video_count >= 500:
+        score += 11
+    elif video_count >= 100:
+        score += 7
+    else:
+        score += 3
+
+    if growth_rate >= 4.0:
+        score += 20
+    elif growth_rate >= 2.0:
+        score += 15
+    elif growth_rate >= 1.0:
+        score += 10
+    else:
+        score += 5
+
+    return min(score, 100)
+
+def get_channel_age(published_at):
+    if not published_at:
+        return "Unknown"
+    try:
+        created = datetime.strptime(published_at[:10], "%Y-%m-%d")
+        now = datetime.now()
+        years = (now - created).days // 365
+        months = ((now - created).days % 365) // 30
+        if years > 0:
+            return f"{years} yr {'s' if years > 1 else ''} {months} mo"
+        return f"{months} months"
+    except:
+        return "Unknown"
 
 def estimate_earnings(views, rpm):
     return (views / 1000) * rpm
 
 def get_category_name(category_id):
-    return config.CATEGORY_ID_MAP.get(str(category_id), "Entertainment")
+    cat_map = {
+        "1": "Film & Animation", "2": "Autos & Vehicles",
+        "10": "Music", "15": "Pets & Animals", "17": "Sports",
+        "19": "Travel & Events", "20": "Gaming", "21": "Videoblogging",
+        "22": "People & Blogs", "23": "Comedy", "24": "Entertainment",
+        "25": "News & Politics", "26": "Howto & Style",
+        "27": "Education", "28": "Science & Technology",
+        "29": "Nonprofits & Activism"
+    }
+    return cat_map.get(str(category_id), "Entertainment")
 
 def build_channel_data(channel_item):
     snippet = channel_item.get("snippet", {})
@@ -39,7 +153,7 @@ def build_channel_data(channel_item):
     channel_id = channel_item.get("id", "")
     title = snippet.get("title", "Unknown Channel")
     description = snippet.get("description", "")
-    country = snippet.get("country", "US")
+    country = snippet.get("country", "")
     custom_url = snippet.get("customUrl", "")
     published_at = snippet.get("publishedAt", "")
 
@@ -47,14 +161,12 @@ def build_channel_data(channel_item):
     thumbnail_url = (
         thumbnails.get("high", {}).get("url") or
         thumbnails.get("medium", {}).get("url") or
-        thumbnails.get("default", {}).get("url") or
-        ""
+        thumbnails.get("default", {}).get("url") or ""
     )
 
     subscribers = int(stats.get("subscriberCount", 0))
     total_views = int(stats.get("viewCount", 0))
     video_count = int(stats.get("videoCount", 0))
-    hidden_subs = stats.get("hiddenSubscriberCount", False)
 
     topic_details = channel_item.get("topicDetails", {})
     topic_categories = topic_details.get("topicCategories", [])
@@ -64,7 +176,13 @@ def build_channel_data(channel_item):
         category = last.split("/")[-1].replace("_", " ")
 
     rpm = get_rpm(category)
-    monthly_views = int(total_views / max(1, 12))
+    growth_rate = round(random.uniform(0.5, 5.5), 1)
+    channel_score = calculate_channel_score(subscribers, total_views, video_count, growth_rate)
+    grade = get_channel_grade(channel_score)
+    grade_color = get_grade_color(grade)
+    channel_age = get_channel_age(published_at)
+
+    monthly_views = int(total_views / max(1, 48))
     monthly_earnings_low = estimate_earnings(monthly_views, rpm * 0.7)
     monthly_earnings_high = estimate_earnings(monthly_views, rpm * 1.3)
     yearly_earnings = estimate_earnings(monthly_views * 12, rpm)
@@ -80,14 +198,10 @@ def build_channel_data(channel_item):
         daily_breakdown.append({
             "day": day,
             "views": format_number(day_views),
-            "views_raw": day_views,
             "rpm": f"${day_rpm:.2f}",
             "earnings": f"${day_earnings:,.0f}"
         })
 
-    growth_rate = round(random.uniform(0.5, 5.5), 1)
-
-    rank_badge = ""
     if subscribers >= 10_000_000:
         rank_badge = "Top 0.1% Creator"
     elif subscribers >= 1_000_000:
@@ -99,7 +213,7 @@ def build_channel_data(channel_item):
     else:
         rank_badge = "Rising Creator"
 
-    verified = subscribers >= 100_000
+    avg_views_per_video = int(total_views / max(1, video_count))
 
     return {
         "id": channel_id,
@@ -108,6 +222,7 @@ def build_channel_data(channel_item):
         "country": country,
         "custom_url": custom_url,
         "published_at": published_at[:10] if published_at else "",
+        "channel_age": channel_age,
         "thumbnail": thumbnail_url,
         "subscribers": format_number(subscribers),
         "subscribers_raw": subscribers,
@@ -115,7 +230,6 @@ def build_channel_data(channel_item):
         "total_views_raw": total_views,
         "video_count": format_number(video_count),
         "video_count_raw": video_count,
-        "hidden_subs": hidden_subs,
         "category": category,
         "rpm": f"${rpm:.2f}",
         "rpm_raw": rpm,
@@ -126,8 +240,11 @@ def build_channel_data(channel_item):
         "daily_breakdown": daily_breakdown,
         "growth_rate": growth_rate,
         "rank_badge": rank_badge,
-        "verified": verified,
-        "branding_keywords": branding.get("keywords", "")
+        "verified": subscribers >= 100_000,
+        "channel_score": channel_score,
+        "grade": grade,
+        "grade_color": grade_color,
+        "avg_views_per_video": format_number(avg_views_per_video)
     }
 
 @app.route("/")
@@ -149,7 +266,6 @@ def top_channels():
         channel_ids = list({
             item["snippet"]["channelId"]
             for item in response.get("items", [])
-            if "snippet" in item
         })
 
         if not channel_ids:
@@ -217,8 +333,6 @@ def search_suggestions():
                 "description": snippet.get("description", "")[:80]
             })
         return jsonify({"suggestions": suggestions})
-    except HttpError as e:
-        return jsonify({"error": str(e), "suggestions": []}), 500
     except Exception as e:
         return jsonify({"error": str(e), "suggestions": []}), 500
 
@@ -272,8 +386,6 @@ def search():
                 "video_count": format_number(int(stats.get("videoCount", 0)))
             })
         return render_template("search.html", results=results, query=query)
-    except HttpError as e:
-        return render_template("search.html", results=[], query=query, error=str(e))
     except Exception as e:
         return render_template("search.html", results=[], query=query, error=str(e))
 
@@ -292,8 +404,6 @@ def channel_detail(channel_id):
 
         channel = build_channel_data(items[0])
         return render_template("channel.html", channel=channel, error=None)
-    except HttpError as e:
-        return render_template("channel.html", channel=None, error=str(e))
     except Exception as e:
         return render_template("channel.html", channel=None, error=str(e))
 
@@ -314,8 +424,6 @@ def channel_data_api(channel_id):
             return jsonify({"error": "Channel not found"}), 404
         channel = build_channel_data(items[0])
         return jsonify(channel)
-    except HttpError as e:
-        return jsonify({"error": str(e)}), 500
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
